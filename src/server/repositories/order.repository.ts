@@ -5,6 +5,7 @@ import {
   AuditLog,
   OrderStatus,
   MailboxStatus,
+  Provider,
 } from "@prisma/client";
 
 type OrderWithRelations = Order & {
@@ -24,7 +25,7 @@ export const orderRepository = {
 
   findByIdAndUser: (id: string, userId: string) =>
     prisma.order.findUnique({
-      where: { id },
+      where: { id, userId },
       include: { mailboxes: { orderBy: { index: "asc" } } },
     }),
 
@@ -42,16 +43,19 @@ export const orderRepository = {
     take,
   }: {
     status?: OrderStatus;
-    provider?: string;
+    provider?: Provider;
     cursor?: string;
     take?: number;
   }) =>
     prisma.order.findMany({
       where: {
         ...(status ? { status } : {}),
-        ...(provider ? { provider: provider as any } : {}),
+        ...(provider ? { provider } : {}),
       },
-      include: { mailboxes: { orderBy: { index: "asc" } } },
+      include: {
+        user: true,
+        mailboxes: { orderBy: { index: "asc" } },
+      },
       orderBy: { createdAt: "desc" },
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
       take: take ?? 20,
@@ -60,7 +64,7 @@ export const orderRepository = {
   create: (data: {
     userId: string;
     domain: string;
-    provider: string;
+    provider: Provider;
     mailboxCount: number;
     idempotencyKey: string;
   }) =>
@@ -68,7 +72,7 @@ export const orderRepository = {
       data: {
         userId: data.userId,
         domain: data.domain,
-        provider: data.provider as any,
+        provider: data.provider,
         mailboxCount: data.mailboxCount,
         idempotencyKey: data.idempotencyKey,
       },

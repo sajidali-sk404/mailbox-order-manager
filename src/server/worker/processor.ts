@@ -11,12 +11,11 @@ export type ProcessResult = {
 
 export const processOrder = async (params: {
   orderId: string;
-  userId: string;
   provider: ProviderName;
   mailboxCount: number;
   workerId: string;
 }): Promise<ProcessResult> => {
-  const { orderId, userId, provider, mailboxCount, workerId } = params;
+  const { orderId, provider, mailboxCount, workerId } = params;
   const mailboxProvider = createProvider(provider);
 
   let failedIndex: number | null = null;

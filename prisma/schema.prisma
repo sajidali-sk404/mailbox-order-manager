@@ -13,8 +13,8 @@ enum Role {
 }
 
 enum Provider {
-  GOOGLE
-  MICROSOFT
+  google
+  microsoft
 }
 
 enum OrderStatus {

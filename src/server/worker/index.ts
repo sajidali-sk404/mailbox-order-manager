@@ -29,7 +29,6 @@ const handleOrder = async (orderId: string) => {
   if (!order) return;
   await processOrder({
     orderId: order.id,
-    userId: order.userId,
     provider: order.provider as ProviderName,
     mailboxCount: order.mailboxCount,
     workerId,

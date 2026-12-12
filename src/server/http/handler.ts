@@ -1,6 +1,11 @@
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 import { httpAuth } from "@/server/http/auth";
 import { mapError, json } from "@/server/http/error-mapper";
+
+export type RouteContext = {
+  params: Promise<{ [key: string]: unknown }>;
+};
 
 export const getRequestSession = async () => {
   const cookieStore = await cookies();
@@ -9,13 +14,15 @@ export const getRequestSession = async () => {
   return httpAuth.verifySession(header);
 };
 
-export const withHandler = (fn: (req: Request, context?: any) => Promise<Response>) => {
-  return async (req: Request, context?: any): Promise<Response> => {
+export const withHandler = (
+  fn: (req: Request, context: RouteContext) => Promise<Response>,
+) => {
+  return async (req: Request, context: RouteContext): Promise<Response> => {
     try {
       return await fn(req, context);
     } catch (err) {
       const { status, body } = mapError(err);
-      return json(body, status);
+      return NextResponse.json(body, { status });
     }
   };
 };
@@ -23,7 +30,10 @@ export const withHandler = (fn: (req: Request, context?: any) => Promise<Respons
 export const requireAuth = async () => {
   const session = await getRequestSession();
   if (!session) {
-    const err = new Error("UNAUTHENTICATED") as Error & { code: string; status: number };
+    const err = new Error("UNAUTHENTICATED") as Error & {
+      code: string;
+      status: number;
+    };
     err.code = "UNAUTHENTICATED";
     err.status = 401;
     throw err;

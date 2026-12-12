@@ -2,7 +2,7 @@
 CREATE TYPE "Role" AS ENUM ('CUSTOMER', 'ADMIN');
 
 -- CreateEnum
-CREATE TYPE "Provider" AS ENUM ('GOOGLE', 'MICROSOFT');
+CREATE TYPE "Provider" AS ENUM ('google', 'microsoft');
 
 -- CreateEnum
 CREATE TYPE "OrderStatus" AS ENUM ('PENDING', 'PROVISIONING', 'ACTIVE', 'FAILED');

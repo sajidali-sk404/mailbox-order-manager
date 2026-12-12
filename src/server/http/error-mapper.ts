@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
+import type { OrderStatus } from "@prisma/client";
 
 type HttpError = Error & { code?: string; status?: number; details?: unknown };
+
+type TransitionErr = HttpError & {
+  from?: OrderStatus;
+  to?: OrderStatus;
+  orderId?: string;
+};
 
 export type ErrorBody = {
   error: { code: string; message: string; details?: unknown };
@@ -16,7 +23,11 @@ export const mapError = (err: unknown): { status: number; body: ErrorBody } => {
         error: {
           code: "INVALID_TRANSITION",
           message: "Invalid order status transition",
-          details: { from: (e as any).from, to: (e as any).to, orderId: (e as any).orderId },
+          details: {
+            from: (e as TransitionErr).from,
+            to: (e as TransitionErr).to,
+            orderId: (e as TransitionErr).orderId,
+          },
         },
       },
     };

@@ -7,9 +7,7 @@ export const Status = {
   FAILED: "FAILED" as OrderStatus,
 } as const;
 
-type TransitionMap = Record<OrderStatus, OrderStatus[]>;
-
-const ALLOWED: TransitionMap = {
+const ALLOWED = {
   [Status.PENDING]: [Status.PROVISIONING],
   [Status.PROVISIONING]: [Status.ACTIVE, Status.FAILED],
   [Status.FAILED]: [Status.PENDING],

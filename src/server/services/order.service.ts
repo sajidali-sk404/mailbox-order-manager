@@ -1,4 +1,5 @@
 import { prisma } from "@/server/lib/prisma";
+import { Provider } from "@prisma/client";
 import {
   Status,
   canTransition,
@@ -13,7 +14,7 @@ export const orderService = {
   async createOrder(data: {
     userId: string;
     domain: string;
-    provider: string;
+    provider: Provider;
     mailboxCount: number;
     idempotencyKey: string;
   }) {
@@ -31,8 +32,8 @@ export const orderService = {
         note: "Order created",
       });
       return orderRepository.findById(order.id);
-    } catch (err: any) {
-      if (err?.code === "P2002") {
+    } catch (err) {
+      if ((err as { code?: string })?.code === "P2002") {
         const existing = await prisma.order.findFirst({
           where: { userId: data.userId, idempotencyKey: data.idempotencyKey },
           include: {
