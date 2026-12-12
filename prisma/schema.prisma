@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Provider {
+  GOOGLE
+  MICROSOFT
+}
+
+enum OrderStatus {
+  PENDING
+  PROVISIONING
+  ACTIVE
+  FAILED
+}
+
+enum MailboxStatus {
+  PENDING
+  ACTIVE
+  FAILED
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  passwordHash String
+  role      Role      @default(CUSTOMER)
+  createdAt DateTime  @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id              String         @id @default(uuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain          String
+  provider        Provider
+  mailboxCount    Int
+  status          OrderStatus    @default(PENDING)
+  idempotencyKey  String?
+  lockedAt        DateTime?
+  lockedBy        String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  mailboxes       Mailbox[]
+  auditLogs       AuditLog[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([status])
+  @@index([provider])
+  @@index([createdAt])
+  @@index([userId, status])
+}
+
+model Mailbox {
+  id        String         @id @default(uuid())
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  index     Int
+  status    MailboxStatus  @default(PENDING)
+  createdAt DateTime       @default(now())
+
+  @@unique([orderId, index])
+  @@index([orderId])
+}
+
+model AuditLog {
+  id        String         @id @default(uuid())
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  actor      String
+  note      String?
+  createdAt DateTime       @default(now())
+
+  @@index([orderId])
+  @@index([createdAt])
+}
