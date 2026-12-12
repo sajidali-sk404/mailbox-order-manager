@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "VITE_CONFIG_NATIVE_IGNORE_WARNING=true vitest run",
+    "test": "vitest run",
     "worker": "tsx src/server/worker/index.ts",
     "postinstall": "prisma skills sync || exit 0"
   },
