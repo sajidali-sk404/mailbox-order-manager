@@ -133,6 +133,12 @@ export const orderRepository = {
       WHERE status = 'PROVISIONING'
         AND lockedAt < now() - (${minutes} * interval '1 minute')
     `,
+
+  updateMailboxStatus: (orderId: string, index: number, status: MailboxStatus) =>
+    prisma.mailbox.update({
+      where: { orderId_index: { orderId, index } },
+      data: { status },
+    }),
 };
 
 export type {
