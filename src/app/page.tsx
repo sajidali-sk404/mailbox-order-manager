@@ -1,7 +1,8 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/server/http/session";
 
-export default function Home() {
-  return (
-    <div>home</div>
-  );
+export default async function Page() {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  redirect(user.role === "ADMIN" ? "/admin" : "/dashboard");
 }
