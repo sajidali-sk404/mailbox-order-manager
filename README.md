@@ -20,6 +20,8 @@ docker compose up -d
 
 # 2. Copy env
 cp .env.example .env
+    DATABASE_URL="postgresql://postgres:0987654321@localhost:5432/mailbox"
+    SESSION_SECRET="234567890678997654345678654567856678564562234"
 
 # 3. Create schema + seed
 npx prisma migrate dev
